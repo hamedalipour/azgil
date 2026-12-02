@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --pista: #4d7c3a;
+  --ink: #1d241a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #fbf8f1;
+  color: #1d241a;
+  font-feature-settings: "ss01";
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition;
+  }
+  .btn-primary {
+    @apply btn bg-pista-600 text-white hover:bg-pista-700;
+  }
+  .btn-outline {
+    @apply btn border border-pista-600/30 bg-white text-pista-700 hover:border-pista-600;
+  }
+  .card {
+    @apply rounded-2xl border border-pista-100 bg-white;
+  }
+  .field {
+    @apply w-full rounded-xl border border-pista-100 bg-white px-4 py-3 text-sm outline-none focus:border-pista-500;
+  }
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-4;
+  }
+}
