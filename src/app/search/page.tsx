@@ -34,8 +34,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <JsonLd data={breadcrumbList(crumbs)} />
       <Breadcrumbs items={crumbs} />
 
-      <header className="space-y-4 rounded-3xl border border-pista-100 bg-white p-6">
-        <h1 className="text-2xl font-extrabold text-ink">جست‌وجو در ازگیل</h1>
+      <header className="space-y-4 rounded-bz border border-bz-line bg-white p-6">
+        <h1 className="text-h2 font-extrabold text-bz-ink">جست‌وجو در ازگیل</h1>
         <form action="/search" method="get" className="flex flex-wrap items-center gap-2">
           <label htmlFor="q" className="sr-only">عبارت جست‌وجو</label>
           <input
@@ -49,7 +49,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </form>
         <div className="flex flex-wrap gap-2">
           {SUGGESTIONS.map((item) => (
-            <Link key={item} href={`/search?q=${encodeURIComponent(item)}`} className="btn-outline px-3 py-1.5 text-xs">
+            <Link key={item} href={`/search?q=${encodeURIComponent(item)}`} className="btn-outline px-3 py-1.5 text-caption">
               {item}
             </Link>
           ))}
@@ -67,9 +67,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               {products.map((product) => <ProductCard key={product.id} product={product} />)}
             </div>
           ) : (
-            <div className="card space-y-3 p-8 text-center text-sm text-ink/60">
+            <div className="card space-y-3 p-8 text-center text-sm text-bz-muted">
               <p>برای «{query}» نتیجه‌ای نداشتیم. املای عبارت را بررسی کنید یا از پیشنهادها بالا استفاده کنید.</p>
-              <Link href="/" className="btn-outline inline-block px-4 py-2 text-xs">بازگشت به صفحه‌ی اصلی</Link>
+              <Link href="/" className="btn-outline inline-block px-4 py-2 text-caption">بازگشت به صفحه‌ی اصلی</Link>
             </div>
           )}
         </section>

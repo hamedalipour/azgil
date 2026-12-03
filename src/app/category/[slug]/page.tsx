@@ -6,6 +6,7 @@ import { getCategory, listCategories, productsByCategory, productsInCategories }
 import { ProductCard, SectionTitle } from "@/components/ui";
 import { Breadcrumbs, JsonLd, breadcrumbList } from "@/components/seo";
 import { CONFIG } from "@/lib/config-server";
+import { toFa } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -54,9 +55,9 @@ export default async function CategoryPage({ params }: Props) {
       <JsonLd data={breadcrumbList(crumbs)} />
       <Breadcrumbs items={crumbs} />
 
-      <header className="rounded-3xl border border-pista-100 bg-white p-6">
-        <h1 className="text-2xl font-extrabold text-ink">خرید {category.name}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-7 text-ink/70">{category.description}</p>
+      <header className="rounded-bz border border-bz-line bg-white p-6 shadow-bz">
+        <h1 className="text-h2 font-extrabold text-bz-ink">خرید {category.name}</h1>
+        <p className="mt-2 max-w-2xl text-body leading-8 text-bz-muted">{category.description}</p>
       </header>
 
       {children.length > 0 ? (
@@ -64,8 +65,8 @@ export default async function CategoryPage({ params }: Props) {
           <SectionTitle title="زیردسته‌ها" />
           <div className="flex flex-wrap gap-2">
             {children.map((child) => (
-              <Link key={child.id} href={`/category/${child.slug}`} className="btn-outline px-4 py-2 text-xs">
-                {child.name} ({child.productCount})
+              <Link key={child.id} href={`/category/${child.slug}`} className="btn-outline px-4 py-2 text-caption">
+                {child.name} ({toFa(child.productCount)})
               </Link>
             ))}
           </div>
@@ -77,7 +78,7 @@ export default async function CategoryPage({ params }: Props) {
           <SectionTitle title="دسته‌های مرتبط" />
           <div className="flex flex-wrap gap-2">
             {siblings.map((sib) => (
-              <Link key={sib.id} href={`/category/${sib.slug}`} className={`px-4 py-2 text-xs ${sib.id === category.id ? "btn-primary" : "btn-outline"}`}>
+              <Link key={sib.id} href={`/category/${sib.slug}`} className={`px-4 text-caption ${sib.id === category.id ? "btn-primary" : "btn-outline"}`}>
                 {sib.name}
               </Link>
             ))}
@@ -86,9 +87,9 @@ export default async function CategoryPage({ params }: Props) {
       ) : null}
 
       <section>
-        <SectionTitle title="محصولات" subtitle={`${products.length} کالا در این دسته`} />
+        <SectionTitle title="محصولات" subtitle={`${toFa(products.length)} کالا در این دسته`} />
         {products.length === 0 ? (
-          <div className="card p-8 text-center text-sm text-ink/60">
+          <div className="card p-8 text-center text-sm text-bz-muted">
             هنوز محصولی در این دسته ثبت نشده است. از بخش جست‌وجو یا صفحهٔ اصلی خرید خود را ادامه دهید.
           </div>
         ) : (

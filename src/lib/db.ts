@@ -138,13 +138,22 @@ export function getDb() {
 
 export type Row = Record<string, any>;
 
+/**
+ * ردیف‌های node:sqlite شیء با prototype تهی هستند و React اجازه‌ی پاس دادن‌شان از
+ * Server Component به Client Component را نمی‌دهد، پس اینجا به شیء ساده تبدیل می‌شوند.
+ */
+function plain<T>(row: unknown): T {
+  if (row === null || typeof row !== "object") return row as T;
+  return { ...(row as Record<string, unknown>) } as T;
+}
+
 export function all<T = Row>(db: DatabaseSync, sql: string, ...params: unknown[]): T[] {
-  return db.prepare(sql).all(...(params as any[])) as unknown as T[];
+  return (db.prepare(sql).all(...(params as any[])) as unknown[]).map((r) => plain<T>(r));
 }
 
 export function one<T = Row>(db: DatabaseSync, sql: string, ...params: unknown[]): T | null {
   const r = db.prepare(sql).get(...(params as any[]));
-  return (r as unknown as T) ?? null;
+  return r === undefined || r === null ? null : plain<T>(r);
 }
 
 export function run(db: DatabaseSync, sql: string, ...params: unknown[]) {

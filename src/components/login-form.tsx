@@ -68,15 +68,15 @@ export function LoginForm({ next }: { next?: string }) {
   return (
     <div className="card mx-auto max-w-md space-y-4 p-6">
       <div className="space-y-1 text-center">
-        <h1 className="text-lg font-extrabold text-pista-700">ورود به ازگیل</h1>
-        <p className="text-xs leading-6 text-ink/60">
+        <h1 className="text-lg font-extrabold text-bz-accent">ورود به ازگیل</h1>
+        <p className="text-caption leading-6 text-bz-muted">
           ورود با ایمیل و کد یک‌بارمصرف است؛ ثبت‌نام خودکار انجام می‌شود و سبد خرید شما حفظ می‌شود.
         </p>
       </div>
 
       {step === "email" ? (
         <form onSubmit={requestCode} className="space-y-3">
-          <label htmlFor="destination" className="block text-xs font-bold text-ink/70">ایمیل</label>
+          <label htmlFor="destination" className="block text-caption font-bold text-bz-muted">ایمیل</label>
           <input
             id="destination"
             type="email"
@@ -94,13 +94,13 @@ export function LoginForm({ next }: { next?: string }) {
         </form>
       ) : (
         <form onSubmit={verifyCode} className="space-y-3">
-          <p className="text-xs leading-6 text-ink/70">{message}</p>
+          <p className="text-caption leading-6 text-bz-muted">{message}</p>
           {devCode ? (
-            <p className="rounded-xl bg-cream px-3 py-2 text-xs text-ink/60">
+            <p className="rounded-bz bg-cream px-3 py-2 text-caption text-bz-muted">
               حالت توسعه: کد ارسال‌شده <span className="font-extrabold" dir="ltr">{devCode}</span>
             </p>
           ) : null}
-          <label htmlFor="code" className="block text-xs font-bold text-ink/70">کد ۶ رقمی</label>
+          <label htmlFor="code" className="block text-caption font-bold text-bz-muted">کد ۶ رقمی</label>
           <input
             id="code"
             inputMode="numeric"
@@ -117,7 +117,7 @@ export function LoginForm({ next }: { next?: string }) {
           </button>
           <button
             type="button"
-            className="btn-outline w-full py-2 text-xs"
+            className="btn-outline w-full py-2 text-caption"
             onClick={() => { setStep("email"); setCode(""); setError(""); }}
           >
             تغییر ایمیل
@@ -125,8 +125,8 @@ export function LoginForm({ next }: { next?: string }) {
         </form>
       )}
 
-      {error ? <p role="alert" className="text-xs font-bold text-red-600">{error}</p> : null}
-      <p className="text-center text-[11px] leading-6 text-ink/40">
+      {error ? <p role="alert" className="text-caption font-bold text-red-600">{error}</p> : null}
+      <p className="text-center text-caption leading-6 text-bz-muted">
         ارسال پیامک هنوز فعال نشده است؛ در آینده می‌توانید با شماره موبایل هم وارد شوید.
       </p>
     </div>

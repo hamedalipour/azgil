@@ -25,13 +25,13 @@ export default async function CheckoutPage() {
   return (
     <div className="container-x space-y-6 py-8">
       <header className="space-y-1">
-        <h1 className="text-2xl font-extrabold text-ink">تکمیل سفارش</h1>
-        <p className="text-xs text-ink/60">برای ثبت سفارش نیازی به ثبت‌نام نیست؛ فقط اطلاعات ارسال را وارد کنید.</p>
+        <h1 className="text-h2 font-extrabold text-bz-ink">تکمیل سفارش</h1>
+        <p className="text-caption text-bz-muted">برای ثبت سفارش نیازی به ثبت‌نام نیست؛ فقط اطلاعات ارسال را وارد کنید.</p>
       </header>
 
       {lines.length === 0 ? (
         <div className="card space-y-3 p-8 text-center">
-          <p className="text-sm text-ink/70">سبد خرید شما خالی است.</p>
+          <p className="text-sm text-bz-muted">سبد خرید شما خالی است.</p>
           <Link href="/" className="btn-primary inline-block px-4 py-2 text-sm">شروع خرید</Link>
         </div>
       ) : (

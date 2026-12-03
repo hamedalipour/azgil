@@ -1,0 +1,2 @@
+- pistachio.jpg: Photo by stevepb on Pixabay (https://pixabay.com/photos/pistachios-whisky-liquor-alcoholic-3450670/)
+- pistachio-bowl.jpg: Photo by alyerika on Pixabay (https://pixabay.com/photos/pistachios-nuts-wooden-bowl-natural-10218573/)

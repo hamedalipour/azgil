@@ -23,17 +23,17 @@ export function breadcrumbList(items: Crumb[]) {
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
-    <nav aria-label="مسیر صفحه" className="text-xs text-ink/60">
+    <nav aria-label="مسیر صفحه" className="text-caption text-bz-muted">
       <ol className="flex flex-wrap items-center gap-1">
         {items.map((item, index) => {
           const last = index === items.length - 1;
           return (
             <li key={`${item.url}-${index}`} className="flex items-center gap-1">
               {last ? (
-                <span aria-current="page" className="font-bold text-ink/80">{item.name}</span>
+                <span aria-current="page" className="font-bold text-bz-ink">{item.name}</span>
               ) : (
                 <>
-                  <Link href={item.url} className="hover:text-pista-700">{item.name}</Link>
+                  <Link href={item.url} className="hover:text-bz-accent">{item.name}</Link>
                   <span aria-hidden="true">/</span>
                 </>
               )}

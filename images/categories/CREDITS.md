@@ -1,0 +1,3 @@
+- rice.jpg: Photo by MLbay on Pixabay (https://pixabay.com/photos/rice-bags-of-rice-food-packaging-5223893/)
+- tea.jpg: Photo by congerdesign on Pixabay (https://pixabay.com/photos/tea-teabag-teas-enjoyment-1252420/)
+- almond.jpg: Photo by Danskityrkiet on Pixabay (https://pixabay.com/photos/almonds-walnuts-nuts-walnut-eat-5198174/)

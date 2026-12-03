@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { cartLines, cartTotals } from "@/lib/cart";
 import { resolveCartId } from "@/lib/cart-session";
 import { CartView } from "@/components/cart-view";
+import { toFa } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -24,12 +25,12 @@ export default async function CartPage() {
     <div className="container-x space-y-6 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-extrabold text-pista-700">سبد خرید</h1>
-          <p className="mt-1 text-xs text-ink/60">
-            {totals.count > 0 ? `${totals.count} قلم کالا در سبد شما` : "هنوز کالایی به سبد اضافه نکرده‌اید"}
+          <h1 className="text-h2 font-extrabold text-bz-ink">سبد خرید</h1>
+          <p className="mt-1 text-caption text-bz-muted">
+            {totals.count > 0 ? `${toFa(totals.count)} قلم کالا در سبد شما` : "هنوز کالایی به سبد اضافه نکرده‌اید"}
           </p>
         </div>
-        <Link href="/" className="text-xs font-bold text-pista-600 hover:underline">ادامه‌ی خرید</Link>
+        <Link href="/" className="text-caption font-bold text-bz-accent hover:underline">ادامه‌ی خرید</Link>
       </div>
       <CartView initialLines={lines} initialTotals={totals} />
     </div>

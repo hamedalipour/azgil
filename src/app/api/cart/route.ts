@@ -46,7 +46,8 @@ export async function POST(request: Request) {
   return response;
 }
 
-export function cookieOptions() {
+// فقط تابع داخلی است: route.ts نباید جز handler و config چیزی صادر کند (next تایپ‌چک روت را محدود می‌کند).
+function cookieOptions() {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
