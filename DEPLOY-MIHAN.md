@@ -33,6 +33,9 @@ AZGIL_EMAIL_DRIVER   = resend یا console     console فقط برای تست
 AZGIL_RESEND_KEY     = re_...                فقط در حالت resend
 AZGIL_FROM_EMAIL     = no-reply@example.com  دامنه باید در Resend تأیید شده باشد
 DATABASE_PATH        = /home/USER/azgil-data/azgil.db   بیرون از پوشهٔ پروژه
+# اختیاری — cPanel خودش PORT را ست می‌کند؛ فقط برای اجرای دستی لازم است:
+# PORT      = 3000
+# AZGIL_HOST = 0.0.0.0   (عمداً HOSTNAME نه: در لینوکس HOSTNAME نام ماشین است و Passenger وصل نمی‌شود)
 
 ساخت مقدار تصادفی برای pepper:
     node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
@@ -49,6 +52,13 @@ DATABASE_PATH        = /home/USER/azgil-data/azgil.db   بیرون از پوشه
     npm run build
 اگر build با کمبود حافظه شکست خورد، از پشتیبانی افزایش memory_limit را بخواهید،
 یا build را روی ماشین خودتان بزنید و .next و node_modules و public را آپلود کنید.
+
+اگر build روی هاست با خطای «spawn EPERM» شکست خورد، یعنی محیط اجازهٔ ساخت پروسهٔ فرزند نمی‌دهد.
+در آن حالت دو متغیر زیر را فقط برای همان دستور build ست کنید:
+    AZGIL_WORKER_THREADS=1 AZGIL_SKIP_TYPECHECK=1 npm run build
+توجه: با AZGIL_SKIP_TYPECHECK=1 مرحلهٔ typecheck رد می‌شود، پس قبلش یک بار
+    npm run check
+را جداگانه اجرا کنید و باید بدون خطا تمام شود.
 
 ## 6) اجرا
 در cPanel روی اپ دکمهٔ Restart را بزنید. فایل شروع server.js است و پورت را از PORT می‌خواند.

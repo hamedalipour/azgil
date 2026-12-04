@@ -19,7 +19,9 @@ if (!Number.isInteger(port) || port <= 0 || port > 65535) {
 }
 
 // روی هاست باید روی همهٔ اینترفیس‌ها گوش داده شود تا پروکسی cPanel وصل شود.
-const hostname = process.env.HOSTNAME || "0.0.0.0";
+// ⚠️ در هاست لینوکس، متغیر HOSTNAME معمولاً نام ماشین است و اگر سرور روی آن گوش بدهد Passenger نمی‌تواند وصل شود.
+// پس فقط AZGIL_HOST را می‌خوانیم؛ پیش‌فرض 0.0.0.0 تا روی همهٔ اینترفیس‌ها ببینید.
+const hostname = process.env.AZGIL_HOST || "0.0.0.0";
 
 const app = next({ dev: false, dir: __dirname });
 const handle = app.getRequestHandler();
