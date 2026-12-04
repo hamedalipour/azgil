@@ -49,9 +49,13 @@ DATABASE_PATH        = /home/USER/azgil-data/azgil.db   بیرون از پوشه
 ## 5) نصب وابستگی‌ها و build
     cd ~/azgil
     npm ci --include=dev
-    npm run build
+    AZGIL_BUILD_CPUS=1 npm run build
 اگر build با کمبود حافظه شکست خورد، از پشتیبانی افزایش memory_limit را بخواهید،
 یا build را روی ماشین خودتان بزنید و .next و node_modules و public را آپلود کنید.
+
+اگر build روی هاست با خطای «spawn EAGAIN» یا «kill EPERM» در مرحلهٔ
+Collecting page data شکست خورد، یعنی LVE اجازهٔ ساخت چند پروسهٔ فرزند را نمی‌دهد؛
+با AZGIL_BUILD_CPUS=1 فقط یک worker ساخته می‌شود و build کامل می‌شود.
 
 اگر build روی هاست با خطای «spawn EPERM» شکست خورد، یعنی محیط اجازهٔ ساخت پروسهٔ فرزند نمی‌دهد.
 پرچم AZGIL_WORKER_THREADS=1 را نزنید: با Next 15.5.29 در مرحلهٔ «Collecting page data»

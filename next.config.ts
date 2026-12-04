@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   // ریشهٔ trace همان پوشهٔ پروژه است (روی هاست هم چند lockfile ممکن است وجود داشته باشد).
   outputFileTracingRoot: path.resolve(process.cwd()),
   experimental: {
+    // تعداد workerهای مرحلهٔ «Collecting page data». روی هاست اشتراکی که LVE اجازهٔ
+    // ساخت چند پروسهٔ فرزند را نمی‌دهد (خطای spawn EAGAIN / kill EPERM)، با
+    // AZGIL_BUILD_CPUS=1 فقط یک worker ساخته می‌شود.
+    ...(process.env.AZGIL_BUILD_CPUS ? { cpus: Number(process.env.AZGIL_BUILD_CPUS) } : {}),
     // در برخی محیط‌ها (سندباکس، هاست‌های محدود) ساخت پروسهٔ فرزند ممنوع است و Next با
     // «spawn EPERM» می‌افتد؛ این گزینه وب‌پک را در همان پروسه بیلد می‌کند.
     webpackBuildWorker: false,
