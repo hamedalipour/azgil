@@ -54,9 +54,11 @@ DATABASE_PATH        = /home/USER/azgil-data/azgil.db   بیرون از پوشه
 یا build را روی ماشین خودتان بزنید و .next و node_modules و public را آپلود کنید.
 
 اگر build روی هاست با خطای «spawn EPERM» شکست خورد، یعنی محیط اجازهٔ ساخت پروسهٔ فرزند نمی‌دهد.
-در آن حالت دو متغیر زیر را فقط برای همان دستور build ست کنید:
-    AZGIL_WORKER_THREADS=1 AZGIL_SKIP_TYPECHECK=1 npm run build
-توجه: با AZGIL_SKIP_TYPECHECK=1 مرحلهٔ typecheck رد می‌شود، پس قبلش یک بار
+پرچم AZGIL_WORKER_THREADS=1 را نزنید: با Next 15.5.29 در مرحلهٔ «Collecting page data»
+با خطای DataCloneError («()=>null could not be cloned») می‌شکند. در آن حالت build را روی
+ماشین خودتان بزنید و پوشه‌های .next و public و node_modules را آپلود کنید، یا از پشتیبانی
+هاست بخواهید محیط build را آزاد کند.
+اگر لازم شد typecheck رد شود، فقط AZGIL_SKIP_TYPECHECK=1 را ست کنید و قبلش یک بار
     npm run check
 را جداگانه اجرا کنید و باید بدون خطا تمام شود.
 
