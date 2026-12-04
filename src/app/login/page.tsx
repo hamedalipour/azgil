@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/login-form";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "ورود یا ثبت‌نام",
   description: "ورود به فروشگاه ازگیل با کد یک‌بارمصرف ایمیل؛ بدون رمز عبور.",

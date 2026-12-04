@@ -5,6 +5,8 @@ import { CategoryTile, ProductCard, SectionTitle } from "@/components/ui";
 import { HERO_PHOTO, photoAlt } from "@/lib/product-image";
 import { faNum, money, FREE_SHIPPING_THRESHOLD } from "@/lib/format";
 
+export const dynamic = "force-dynamic";
+
 const TRUST = [
   { title: "ضمانت اصالت کالا", text: "هر محموله با تأیید کیفیت و بسته‌بندی بهداشتی ارسال می‌شود و در صورت مغایرت، بازگشت کالا رایگان است." },
   { title: "ارسال سریع", text: "ارسال رایگان برای سفارش‌های بالای یک میلیون و پانصد هزار تومان؛ تهران ۲۴ ساعت، شهرستان ۲ تا ۴ روز کاری." },
