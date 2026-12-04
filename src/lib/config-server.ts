@@ -34,6 +34,9 @@ export const CONFIG = {
   get fromEmail() {
     return setting("AZGIL_FROM_EMAIL", "onboarding@resend.dev", "OTP_FROM_EMAIL");
   },
+  get adminToken() {
+    return setting("AZGIL_ADMIN_TOKEN", "", "ADMIN_TOKEN");
+  },
   get isDev() {
     return setting("NODE_ENV", "development") !== "production";
   },
