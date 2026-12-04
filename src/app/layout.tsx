@@ -31,8 +31,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/stock/rice-hero.jpg",
-        width: 1500,
-        height: 1000,
+        width: 1200,
+        height: 900,
         alt: "برنج و خشکبار ازگیل",
       },
     ],

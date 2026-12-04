@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { openDb, one, run } from "../src/lib/db.ts";
 import { createCart, addToCart, setQty, coerceQty, cartLines, mergeCarts, userCart } from "../src/lib/cart.ts";
 import { requestCode, verifyCode } from "../src/lib/otp/service.ts";
+import { getCategory, listCategories } from "../src/lib/catalog.ts";
 
 function seeded() {
   const db = openDb(":memory:");
@@ -66,4 +67,21 @@ test("regression: requests without a client IP still hit the per-IP rate limit",
   assert.equal(accepted, 20);
   assert.equal(limited, 5);
   assert.equal(one<{ ip: string }>(db, "SELECT ip FROM verification_codes LIMIT 1")!.ip, "unknown");
+});
+
+test("regression: a parent category counts the products in its subcategories", () => {
+  const db = seeded();
+  run(db, "INSERT INTO categories (id, slug, name, parent_id, sort) VALUES ('rice','rice','برنج','c1',1)");
+  run(db, "INSERT INTO products (id, slug, name, category_id, price, stock) VALUES ('p2','p2','برنج طارم','rice',900000,5)");
+  run(db, "INSERT INTO products (id, slug, name, category_id, price, stock) VALUES ('p3','p3','برنج هاشمی','rice',1200000,5)");
+  const parent = getCategory(db, "tea");
+  assert.equal(parent!.productCount, 3);
+  const rice = getCategory(db, "rice");
+  assert.equal(rice!.productCount, 2);
+  const listed = listCategories(db).find((c) => c.slug === "tea");
+  assert.equal(listed!.productCount, 3);
+  // inactive products stay out of both counts
+  run(db, "UPDATE products SET is_active = 0 WHERE id = 'p2'");
+  assert.equal(getCategory(db, "tea")!.productCount, 2);
+  assert.equal(listCategories(db).find((c) => c.slug === "tea")!.productCount, 2);
 });

@@ -44,8 +44,13 @@ export type PostRow = {
 export function listCategories(db: DatabaseSync): CategoryRow[] {
   return all<CategoryRow>(
     db,
-    `SELECT c.id, c.slug, c.name, c.parent_id AS parentId, c.description, c.sort,
-            (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1) AS productCount
+    `WITH RECURSIVE tree(root, id) AS (
+       SELECT id, id FROM categories
+       UNION ALL
+       SELECT t.root, c.id FROM categories c JOIN tree t ON c.parent_id = t.id
+     )
+     SELECT c.id, c.slug, c.name, c.parent_id AS parentId, c.description, c.sort,
+            (SELECT COUNT(*) FROM products p WHERE p.is_active = 1 AND p.category_id IN (SELECT id FROM tree WHERE root = c.id)) AS productCount
        FROM categories c
       ORDER BY c.sort ASC, c.name ASC`,
   );
@@ -54,9 +59,15 @@ export function listCategories(db: DatabaseSync): CategoryRow[] {
 export function getCategory(db: DatabaseSync, slug: string): CategoryRow | null {
   return one<CategoryRow>(
     db,
-    `SELECT c.id, c.slug, c.name, c.parent_id AS parentId, c.description, c.sort,
-            (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1) AS productCount
+    `WITH RECURSIVE subtree(id) AS (
+       SELECT id FROM categories WHERE slug = ?
+       UNION ALL
+       SELECT c.id FROM categories c JOIN subtree s ON c.parent_id = s.id
+     )
+     SELECT c.id, c.slug, c.name, c.parent_id AS parentId, c.description, c.sort,
+            (SELECT COUNT(*) FROM products p WHERE p.is_active = 1 AND p.category_id IN (SELECT id FROM subtree)) AS productCount
        FROM categories c WHERE c.slug = ?`,
+    slug,
     slug,
   );
 }

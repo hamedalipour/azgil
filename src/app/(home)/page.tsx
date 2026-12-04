@@ -22,8 +22,8 @@ export default function HomePage() {
   return (
     <div className="space-y-12 pb-12">
       <section className="container-x pt-4">
-        <div className="grid overflow-hidden rounded-bz border border-bz-line bg-white shadow-bz md:grid-cols-[1.05fr_1fr]">
-          <div className="flex flex-col justify-center gap-4 p-6 sm:p-8 md:p-10">
+        <div className="grid overflow-hidden rounded-bz border border-bz-line bg-white shadow-bz lg:grid-cols-[1.05fr_1fr]">
+          <div className="flex flex-col justify-center gap-4 p-6 sm:p-8 lg:p-10">
             <p className="eyebrow">از مزرعه تا سفره</p>
             <h1 className="text-display font-extrabold text-bz-ink">
               برنج تازه، چای لاهیجان و بادام مرغوب را از ازگیل بخرید
@@ -31,10 +31,10 @@ export default function HomePage() {
             <p className="max-w-prose text-base leading-8 text-bz-muted">
               خوشکبار و مواد غذایی را با کیفیت تضمین‌شده، وزن دقیق و قیمت شفاف سفارش دهید. بدون ثبت‌نام اجباری؛ سفارش مهمان هم پذیرفته می‌شود.
             </p>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/category/rice" className="btn-primary">خرید برنج</Link>
-              <Link href="/category/tea" className="btn-outline">خرید چای</Link>
-              <Link href="/category/almond" className="btn-outline">خرید بادام</Link>
+            <div className="flex flex-wrap gap-2 sm:gap-3">
+              <Link href="/category/rice" className="btn-primary px-3 sm:px-4">خرید برنج</Link>
+              <Link href="/category/tea" className="btn-outline px-3 sm:px-4">خرید چای</Link>
+              <Link href="/category/almond" className="btn-outline px-3 sm:px-4">خرید بادام</Link>
             </div>
             <dl className="mt-1 flex flex-wrap gap-x-6 gap-y-2 border-t border-bz-line pt-4 text-sm">
               <div className="flex items-baseline gap-1.5">
@@ -47,7 +47,7 @@ export default function HomePage() {
               </div>
             </dl>
           </div>
-          <div className="relative min-h-56 border-t border-bz-line md:min-h-full md:border-s md:border-t-0">
+          <div className="relative min-h-56 border-t border-bz-line sm:min-h-72 lg:min-h-full lg:border-s lg:border-t-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={HERO_PHOTO.src}
@@ -64,7 +64,7 @@ export default function HomePage() {
 
       <section className="container-x">
         <SectionTitle title="دسته‌بندی‌ها" subtitle="از برنج و چای تا خوشکبار و آجیل" />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {cats.map((c) => (
             <CategoryTile key={c.id} slug={c.slug} name={c.name} description={c.description} count={c.productCount} />
           ))}

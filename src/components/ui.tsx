@@ -141,19 +141,20 @@ export function CategoryTile({
   count?: number;
 }) {
   const photo = photoForCategory(slug);
+  const image = photo?.tile ?? photo;
   return (
     <Link
       href={`/category/${slug}`}
       className="group block overflow-hidden rounded-bz border border-bz-line bg-white shadow-bz transition-colors hover:border-bz-accent/40 motion-reduce:transition-none"
     >
       <div className="aspect-[3/2] w-full overflow-hidden bg-bz-sand">
-        {photo ? (
+        {photo && image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={photo.src}
+            src={image.src}
             alt={photoAlt(name, photo)}
-            width={photo.width}
-            height={photo.height}
+            width={image.width}
+            height={image.height}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
