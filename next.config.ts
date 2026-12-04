@@ -2,6 +2,7 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["*.vercel.run", "*.p2.mlaiworld.com"],
   poweredByHeader: false,
   // روی هاست، build خودش typecheck می‌کند. در برخی محیط‌های محدود (sandbox/CI بدون اجازهٔ spawn)
   // اگر AZGIL_SKIP_TYPECHECK=1 ست شود، این مرحله رد می‌شود؛ در آن حالت باید `npm run check`
