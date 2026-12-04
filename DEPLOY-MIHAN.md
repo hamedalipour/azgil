@@ -25,6 +25,13 @@ cPanel → Software → Setup Node.js App.
 - Application startup file: server.js
 - Environment variables: بخش 3
 
+معادل خط فرمان (cPanel → Advanced → Terminal):
+    cloudlinux-selector create --json --interpreter nodejs --user USER \
+      --domain example.com --app-root azgil --app-uri / \
+      --version 22 --app-mode production --startup-file server.js
+برای دامنهٔ اصلی باید --domain بدهید و --app-uri را «/» بگذارید؛ اگر نام دامنه را
+به‌جای app-uri بگذارید، اپ زیر /example.com سرو می‌شود نه در ریشهٔ دامنه.
+
 ## 3) متغیرهای محیطی
 AZGIL_SITE_URL       = https://example.com   آدرس عمومی سایت، بدون اسلش انتهایی
 NEXT_PUBLIC_SITE_URL = https://example.com   همان مقدار برای کلاینت
@@ -56,6 +63,12 @@ DATABASE_PATH        = /home/USER/azgil-data/azgil.db   بیرون از پوشه
 اگر build روی هاست با خطای «spawn EAGAIN» یا «kill EPERM» در مرحلهٔ
 Collecting page data شکست خورد، یعنی LVE اجازهٔ ساخت چند پروسهٔ فرزند را نمی‌دهد؛
 با AZGIL_BUILD_CPUS=1 فقط یک worker ساخته می‌شود و build کامل می‌شود.
+
+اگر با AZGIL_BUILD_CPUS=1 هم EAGAIN دیدید، سهمیهٔ پروسهٔ LVE با پروسهٔ خود اپ پر شده؛
+اول اپ را stop کنید، build بزنید، بعد start:
+    cloudlinux-selector stop --json --interpreter nodejs --user USER --app-root azgil
+    AZGIL_BUILD_CPUS=1 npm run build
+    cloudlinux-selector start --json --interpreter nodejs --user USER --app-root azgil
 
 اگر build روی هاست با خطای «spawn EPERM» شکست خورد، یعنی محیط اجازهٔ ساخت پروسهٔ فرزند نمی‌دهد.
 پرچم AZGIL_WORKER_THREADS=1 را نزنید: با Next 15.5.29 در مرحلهٔ «Collecting page data»
