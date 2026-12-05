@@ -12,7 +12,7 @@
 set -u
 umask 022
 
-export PATH=/opt/alt/alt-nodejs22/root/usr/bin:$PATH
+export PATH=/opt/alt/alt-nodejs22/root/usr/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH
 export NODE_OPTIONS=--max-old-space-size=2048
 
 APP_DIR=/home/renlhump/azgil
