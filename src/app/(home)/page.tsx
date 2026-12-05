@@ -47,7 +47,7 @@ export default function HomePage() {
               </div>
             </dl>
           </div>
-          <div className="relative aspect-[4/3] border-t border-bz-line lg:aspect-auto lg:min-h-full lg:border-s lg:border-t-0">
+          <div className="relative aspect-[4/3] border-t border-bz-line sm:aspect-[16/9] lg:aspect-auto lg:min-h-full lg:border-s lg:border-t-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={HERO_PHOTO.src}
