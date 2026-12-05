@@ -38,6 +38,8 @@ export const metadata: Metadata = {
     ],
   },
   robots: { index: true, follow: true },
+  // برای تأیید اینکه بعد از deploy نسخهٔ جدید واقعاً سرو می‌شود (workflow گیت‌هاب)
+  other: { "build-id": process.env.NEXT_PUBLIC_BUILD_ID ?? "dev" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -105,32 +105,53 @@ ERR_UNKNOWN_BUILTIN_MODULE: node:sqlite → نسخهٔ اپ را روی 22 بگ�
 ایمیل نمی‌آید → دامنه در Resend تأیید نشده یا کلید اشتباه است.
 spawn EPERM هنگام build → build را روی هاست یا ماشین دیگر انجام دهید.
 
-## 10) به‌روزرسانی خودکار از گیت‌هاب
+## 10) به‌روزرسانی خودکار از گیت‌هاب (GitHub Actions)
 
-فایل `scripts/cpanel-autodeploy.sh` در ریپو همین کار را می‌کند: اگر کامیت جدیدی روی
-`origin/main` باشد، اپ را stop می‌کند، `git reset --hard origin/main` می‌زند، در صورت
-تغییر `package.json`/`package-lock.json` یک `npm ci` می‌زند، با `AZGIL_BUILD_CPUS=1`
-build می‌کند و دوباره start می‌کند. اگر build شکست بخورد، `.next` قبلی برگردانده می‌شود
-تا سایت با build نیمه‌کاره بالا نیاید.
+سقف NPROC این اکانت ۱۵۰ است و خود اپ (یک پروسهٔ `lsnode`) حدود ۹۹ تا ۱۴۱ واحد از آن را
+می‌گیرد. هر Node دوم — مثل `npm ci` یا `next build` — از سقف رد می‌شود و با
+`spawn ... EAGAIN` می‌افتد. پس build روی هاست قابل اتکا نیست و به GitHub Actions منتقل شده است.
 
-نصب یک‌باره:
+جریان کار: push به `main` → Action بیلد می‌گیرد → خروجی را با FTP روی هاست می‌ریزد →
+`tmp/restart.txt` را آپلود می‌کند → اپ خودش restart می‌شود. روی هاست هیچ پروسهٔ build اجرا نمی‌شود.
 
-    # 1) اسکریپت را در خانهٔ کاربر بگذارید (با FTP یا File Manager)
-    #    منبع: scripts/cpanel-autodeploy.sh  →  مقصد: /home/USER/azgil-autodeploy.sh
+### تنظیم یک‌باره
 
-    # 2) در cPanel → Advanced → Cron Jobs یک Cron Job با این دستور بسازید
-    #    (بازهٔ پیشنهادی: هر ۱۰ دقیقه)
-    */10 * * * * /bin/bash /home/USER/azgil-autodeploy.sh >/dev/null 2>&1
+1. در گیت‌هاب: Settings → Secrets and variables → Actions → New repository secret
+   - `FTP_SERVER` = `89.42.208.158`
+   - `FTP_USER` = `renlhump`
+   - `FTP_PASS` = رمز FTP
+2. Cron Job قبلی (`azgil-autodeploy.sh`) را در cPanel → Cron Jobs حذف کنید؛ دیگر لازم نیست.
+3. Actions → **Deploy to Mihan** → Run workflow (یا یک push به `main`).
 
-    # 3) یک بار دستی اجرا کنید تا اولین deploy انجام شود
-    /bin/bash /home/USER/azgil-autodeploy.sh
+### چه چیزی آپلود می‌شود
 
-لاگ: `/home/USER/azgil-autodeploy.log` (بیش از ۱ مگابایت که شد به `.log.1` منتقل می‌شود).
+- `.next/` (بدون `cache/`)، `public/`، `server.js`، `package.json`، `package-lock.json`
+- `tmp/restart.txt` با محتوای SHA کامیت؛ تغییر mtime همین فایل باعث restart اپ می‌شود.
 
-نکته‌ها:
-- cPanel → Git Version Control به‌تنهایی فقط `pull` می‌کند و Next را rebuild نمی‌کند؛
-  همین اسکریپت است که build و restart را انجام می‌دهد.
-- اگر یک کامیت شکست بخورد، تا آمدن کامیت بعدی دوباره تلاش نمی‌شود (جلوگیری از حلقهٔ
-  build). برای تلاش دوباره: `rm /home/USER/.azgil-autodeploy.failed`
-- هر deploy حدود ۱ تا ۲ دقیقه طول می‌کشد و در این مدت سایت down است.
-- اگر `flock` روی هاست نباشد، اسکریپت خودش از قفل پوشه‌ای استفاده می‌کند.
+### بررسی موفقیت
+
+آخر workflow یک صفحهٔ سایت را می‌خواند و دنبال
+`<meta name="build-id" content="<commit-sha>">` می‌گردد. اگر تا ۴ دقیقه پیدا نشود،
+یعنی اپ restart نشده و workflow fail می‌شود. راه حل: cPanel → Setup Node.js App → Restart،
+بعد workflow را دوباره اجرا کنید.
+
+### اگر وابستگی‌ها عوض شدند
+
+اگر `package.json` یا `package-lock.json` تغییر کند، workflow قبل از آپلود با خطا می‌ایستد
+(چون `node_modules` روی هاست قدیمی می‌ماند و کد جدید با آن بالا نمی‌آید). در آن حالت یک بار
+روی هاست، با اپ خاموش، `npm ci --include=dev` بزنید:
+
+    cloudlinux-selector stop --json --interpreter nodejs --user USER --app-root azgil
+    cd ~/azgil && npm ci --include=dev
+    cloudlinux-selector start --json --interpreter nodejs --user USER --app-root azgil
+
+سپس workflow را دوباره اجرا کنید.
+
+### نکته‌ها
+
+- رمز FTP در Secrets گیت‌هاب ذخیره می‌شود؛ چون قبلاً در چت فرستاده شده، بعد از راه‌افتادن
+  کارها عوضش کنید و Secret را به‌روز کنید.
+- `.next` قدیمی روی هاست پاک نمی‌شود (چون وسط آپلود، اپ در حال سرو است). هر چند وقت یک بار
+  می‌توانید `azgil/.next/static` را از File Manager پاک کنید؛ build بعدی دوباره می‌سازد.
+- اسکریپت قدیمی `scripts/cpanel-autodeploy.sh` حذف شد؛ اگر روزی سقف NPROC بالا رفت،
+  همان روش cron دوباره ساده‌ترین گزینه است.

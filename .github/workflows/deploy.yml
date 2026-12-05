@@ -1,0 +1,108 @@
+name: Deploy to Mihan
+
+# بیلد روی رانر گیت‌هاب انجام می‌شود و خروجی با FTP روی هاست می‌رود.
+# روی هاست هیچ build ای اجرا نمی‌شود؛ چون سقف NPROC اکانت (۱۵۰) با خود اپ پر است
+# و هر Node دوم با spawn EAGAIN می‌افتد.
+#
+# Secrets لازم (Settings → Secrets and variables → Actions):
+#   FTP_SERVER   مثلاً 89.42.208.158
+#   FTP_USER     renlhump
+#   FTP_PASS     رمز FTP
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-mihan
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SITE_URL: https://azgil-market.ir
+      NEXT_PUBLIC_BUILD_ID: ${{ github.sha }}
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASS: ${{ secrets.FTP_PASS }}
+      SITE_PROBE_URL: http://89.42.208.158/
+      SITE_HOST: azgil-market.ir
+
+    steps:
+      - name: Check that FTP secrets exist
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USER" ] || [ -z "$FTP_PASS" ]; then
+            echo "::error::Secrets FTP_SERVER / FTP_USER / FTP_PASS are not set."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+      # cache فقط برای بیلد بعدی است و در زمان اجرا لازم نیست
+      - name: Drop build cache
+        run: rm -rf .next/cache
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      # اگر package-lock روی هاست با ریپو یکی نباشد، کد جدید با node_modules قدیمی
+      # بالا می‌آید. در آن حالت باید یک بار روی هاست (با اپ خاموش) npm ci بزنیم.
+      - name: Ensure server dependencies match
+        run: |
+          curl -sS --fail --max-time 60 \
+            --user "$FTP_USER:$FTP_PASS" \
+            "ftp://$FTP_SERVER/azgil/package-lock.json" -o /tmp/remote-lock.json
+          if ! cmp -s package-lock.json /tmp/remote-lock.json; then
+            echo "::error::package-lock.json on the server differs from the repo. Run 'npm ci' on the host once (app stopped), then re-run this workflow."
+            exit 1
+          fi
+
+      - name: Upload build over FTP
+        run: |
+          echo "${{ github.sha }}" > restart.txt
+          cat > /tmp/lftp.cmd <<EOF
+          set cmd:fail-exit yes
+          set net:max-retries 3
+          set net:timeout 30
+          set ftp:ssl-allow yes
+          set ssl:verify-certificate no
+          set mirror:parallel-transfer-count 3
+          open -u "$FTP_USER","$FTP_PASS" ftp://$FTP_SERVER:21
+          mirror -R --only-newer .next/ azgil/.next/
+          mirror -R --only-newer public/ azgil/public/
+          put -O azgil server.js
+          put -O azgil package.json
+          put -O azgil package-lock.json
+          mkdir -p azgil/tmp
+          put -O azgil/tmp restart.txt
+          EOF
+          lftp -f /tmp/lftp.cmd
+
+      - name: Verify the new build is live
+        run: |
+          expected="${{ github.sha }}"
+          for _ in $(seq 1 24); do
+            html=$(curl -sS --max-time 20 -H "Host: $SITE_HOST" "$SITE_PROBE_URL" || true)
+            if printf '%s' "$html" | grep -q "content=\"$expected\""; then
+              echo "serving build $expected"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::build $expected was not served within 4 minutes; the app did not restart. Restart it from cPanel → Setup Node.js App, then re-run."
+          exit 1
