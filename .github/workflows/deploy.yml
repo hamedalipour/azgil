@@ -75,22 +75,35 @@ jobs:
       - name: Upload build over FTP
         run: |
           echo "${{ github.sha }}" > restart.txt
-          cat > /tmp/lftp.cmd <<EOF
-          set cmd:fail-exit yes
-          set net:max-retries 3
-          set net:timeout 30
-          set ftp:ssl-allow yes
-          set ssl:verify-certificate no
-          set mirror:parallel-transfer-count 3
-          open -u "$FTP_USER","$FTP_PASS" ftp://$FTP_SERVER:21
-          mirror -R --only-newer .next/ azgil/.next/
-          mirror -R --only-newer public/ azgil/public/
-          put -O azgil server.js
-          put -O azgil package.json
-          put -O azgil package-lock.json
-          mkdir -p azgil/tmp
-          put -O azgil/tmp restart.txt
-          EOF
+          echo "${{ github.sha }}" > .deployed-sha
+          remote_sha=$(curl -sS --max-time 60 \
+            --user "$FTP_USER:$FTP_PASS" \
+            "ftp://$FTP_SERVER/azgil/.deployed-sha" 2>/dev/null || true)
+          echo "this commit:    ${{ github.sha }}"
+          echo "deployed before: ${remote_sha:-<none>}"
+
+          {
+            echo "set cmd:fail-exit yes"
+            echo "set net:max-retries 3"
+            echo "set net:timeout 30"
+            echo "set ftp:ssl-allow yes"
+            echo "set ssl:verify-certificate no"
+            echo "set mirror:parallel-transfer-count 3"
+            echo "open -u \"$FTP_USER\",\"$FTP_PASS\" ftp://$FTP_SERVER:21"
+            if [ "$remote_sha" != "${{ github.sha }}" ]; then
+              echo "mirror -R --only-newer .next/ azgil/.next/"
+              echo "mirror -R --only-newer public/ azgil/public/"
+              echo "put -O azgil server.js"
+              echo "put -O azgil package.json"
+              echo "put -O azgil package-lock.json"
+              echo "put -O azgil .deployed-sha"
+            else
+              echo "# files for this commit are already on the server; only restarting"
+            fi
+            # azgil/tmp از قبل توسط Passenger ساخته شده؛ mkdir دوباره خطا می‌دهد
+            echo "put -O azgil/tmp restart.txt"
+          } > /tmp/lftp.cmd
+
           lftp -f /tmp/lftp.cmd
 
       - name: Verify the new build is live
