@@ -54,7 +54,7 @@ export default function HomePage() {
               src={HERO_PHOTO.src}
               alt=""
               aria-hidden="true"
-              className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl"
+              className="absolute inset-0 h-full w-full scale-125 object-cover blur-3xl brightness-105 saturate-75"
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
