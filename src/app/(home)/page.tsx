@@ -47,7 +47,15 @@ export default function HomePage() {
               </div>
             </dl>
           </div>
-          <div className="relative aspect-[4/3] border-t border-bz-line sm:aspect-[16/9] lg:aspect-auto lg:min-h-full lg:border-s lg:border-t-0">
+          <div className="relative aspect-[4/3] overflow-hidden border-t border-bz-line sm:aspect-[16/9] lg:aspect-auto lg:min-h-full lg:border-s lg:border-t-0">
+            {/* پرکنندهٔ تار: پس‌زمینهٔ قاب را پر می‌کند تا عکس اصلی هیچ‌وقت بریده نشود */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={HERO_PHOTO.src}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl"
+            />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={HERO_PHOTO.src}
@@ -56,7 +64,7 @@ export default function HomePage() {
               height={HERO_PHOTO.height}
               fetchPriority="high"
               decoding="async"
-              className="absolute inset-0 h-full w-full object-cover object-center"
+              className="absolute inset-0 h-full w-full object-contain object-center"
             />
           </div>
         </div>
